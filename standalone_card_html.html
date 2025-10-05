@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardDay - Animated Birthday Cards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #FFF1D0 0%, #FFEAA7 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .card-box {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    }
+    
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .logo h1 {
+      font-size: 42px;
+      color: #FF6B6B;
+      margin-bottom: 5px;
+      font-weight: 800;
+    }
+    
+    .logo p {
+      color: #666;
+      font-size: 16px;
+    }
+    
+    /* Create Form Styles */
+    .create-section {
+      display: block;
+    }
+    
+    .create-section.hidden {
+      display: none;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #FF6B6B;
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .emoji-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .emoji-btn {
+      padding: 8px 16px;
+      background: #4ECDC4;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+      transition: transform 0.2s;
+    }
+    
+    .emoji-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin-top: 10px;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+    }
+    
+    .share-box {
+      margin-top: 25px;
+      padding: 20px;
+      background: linear-gradient(135deg, #E3F9FF, #D4F1F9);
+      border: 2px solid #4ECDC4;
+      border-radius: 12px;
+      display: none;
+    }
+    
+    .share-box.show {
+      display: block;
+    }
+    
+    .share-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2D3436;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .url-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .url-input {
+      flex: 1;
+      padding: 12px;
+      background: white;
+      border: 2px solid #4ECDC4;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    
+    .btn-copy {
+      padding: 12px 24px;
+      background: #4ECDC4;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    
+    .btn-copy:hover {
+      background: #3DBDB4;
+    }
+    
+    .share-info {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    
+    /* View Section Styles */
+    .view-section {
+      display: none;
+      text-align: center;
+    }
+    
+    .view-section.show {
+      display: block;
+    }
+    
+    .greeting {
+      font-size: 36px;
+      font-weight: 800;
+      color: #2D3436;
+      margin-bottom: 10px;
+    }
+    
+    .age-display {
+      font-size: 20px;
+      color: #666;
+      margin-bottom: 30px;
+    }
+    
+    .cake-container {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto 30px;
+      padding: 40px 20px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .candles-wrapper {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .candle {
+      width: 20px;
+      height: 70px;
+      background: linear-gradient(180deg, #FFD76A, #FFB84D);
+      border-radius: 6px 6px 2px 2px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .candle:hover {
+      transform: scale(1.05);
+    }
+    
+    .candle.blown {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    
+    .flame {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(circle at 35% 30%, #FFF6A8 0%, #FFD93D 40%, #FF7B00 100%);
+      border-radius: 50% 50% 40% 40%;
+      animation: flicker 1.5s infinite;
+    }
+    
+    @keyframes flicker {
+      0%, 100% { transform: translateX(-50%) scaleY(1); }
+      50% { transform: translateX(-50%) scaleY(0.95); }
+    }
+    
+    .candle.blown .flame {
+      display: none;
+    }
+    
+    .cake-svg {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+    }
+    
+    .progress-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2D3436;
+      margin-bottom: 10px;
+    }
+    
+    .surprise-message {
+      margin-top: 30px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #FF6B6B;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.5s;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    
+    .surprise-message.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    .btn-secondary {
+      padding: 10px 20px;
+      background: #4ECDC4;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .btn-secondary:hover {
+      background: #3DBDB4;
+    }
+    
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .greeting {
+        font-size: 28px;
+      }
+      
+      .surprise-message {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  
+  <div class="container">
+    <div class="card-box">
+      <div class="logo">
+        <h1>🎂 CardDay</h1>
+        <p>Create beautiful animated birthday cards</p>
+      </div>
+      
+      <!-- Create Section -->
+      <div class="create-section" id="createSection">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="nameInput" placeholder="e.g., Sarah" maxlength="60">
+          </div>
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="ageInput" value="25" min="1" max="150">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Birthday Message</label>
+          <textarea id="messageInput" placeholder="Write a heartfelt message..."></textarea>
+          <div class="emoji-buttons">
+            <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+            <button class="emoji-btn" onclick="addEmoji('🎂')">🎂</button>
+            <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+            <button class="emoji-btn" onclick="addEmoji('✨')">✨</button>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Cake Design</label>
+          <select id="designInput">
+            <option value="classic">Classic Pink</option>
+            <option value="chocolate">Chocolate Dream</option>
+            <option value="minimal">Minimal Pastel</option>
+          </select>
+        </div>
+        
+        <button class="btn-primary" onclick="generateCard()">🎁 Generate Card Link</button>
+        
+        <div class="share-box" id="shareBox">
+          <div class="share-title">✅ Your Card is Ready!</div>
+          <div class="url-container">
+            <input type="text" class="url-input" id="shareUrl" readonly>
+            <button class="btn-copy" onclick="copyUrl()">Copy Link</button>
+          </div>
+          <div class="share-info">
+            <strong>How to share:</strong> Copy this link and send it via WhatsApp, email, text message, or any other way! When they open it, they'll see the birthday card and can blow out the candles to reveal your message. 🎊
+          </div>
+        </div>
+      </div>
+      
+      <!-- View Section -->
+      <div class="view-section" id="viewSection">
+        <div class="greeting" id="greeting"></div>
+        <div class="age-display" id="ageDisplay"></div>
+        
+        <div class="cake-container">
+          <div class="progress-text" id="progressText"></div>
+          
+          <svg class="cake-svg" viewBox="0 0 400 300">
+            <rect x="50" y="200" width="300" height="12" rx="6" fill="#E8E8E8"/>
+            <rect id="cakeBody" x="80" y="140" width="240" height="80" rx="15" fill="#FFD4E0"/>
+            <rect id="cakeTop" x="100" y="120" width="200" height="30" rx="12" fill="#FFF1F5"/>
+            <text x="200" y="180" text-anchor="middle" font-size="40" font-weight="bold" fill="#8B3A3A" id="ageOnCake"></text>
+          </svg>
+          
+          <div class="candles-wrapper" id="candlesContainer"></div>
+          
+          <div class="surprise-message" id="surpriseMessage"></div>
+        </div>
+        
+        <div class="controls">
+          <button class="btn-secondary" onclick="backToCreate()">Create Another Card</button>
+          <button class="btn-secondary" onclick="shareCard()">Share This Card</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCardData = null;
+    const MAX_CANDLES = 10;
+
+    // Check URL on load
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const cardData = params.get('c');
+      
+      if (cardData) {
+        try {
+          // Use decodeURIComponent instead of atob to handle emojis and special characters
+          const decoded = JSON.parse(decodeURIComponent(cardData));
+          loadCard(decoded);
+        } catch (e) {
+          console.error('Invalid card data');
+        }
+      }
+    });
+
+    function addEmoji(emoji) {
+      const input = document.getElementById('messageInput');
+      input.value += ' ' + emoji;
+      input.focus();
+    }
+
+    function generateCard() {
+      const name = document.getElementById('nameInput').value.trim();
+      const age = parseInt(document.getElementById('ageInput').value) || 25;
+      const message = document.getElementById('messageInput').value.trim();
+      const design = document.getElementById('designInput').value;
+
+      if (!name || !message) {
+        alert('Please fill in name and message!');
+        return;
+      }
+
+      const cardData = {
+        name,
+        age: Math.max(1, Math.min(150, age)),
+        message,
+        design,
+        id: Date.now()
+      };
+
+      // Use encodeURIComponent instead of btoa to handle emojis and special characters
+      const encoded = encodeURIComponent(JSON.stringify(cardData));
+      const url = `${window.location.origin}${window.location.pathname}?c=${encoded}`;
+
+      document.getElementById('shareUrl').value = url;
+      document.getElementById('shareBox').classList.add('show');
+    }
+
+    function copyUrl() {
+      const input = document.getElementById('shareUrl');
+      input.select();
+      document.execCommand('copy');
+      
+      const btn = event.target;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => {
+        btn.textContent = 'Copy Link';
+      }, 2000);
+    }
+
+    function loadCard(data) {
+      currentCardData = data;
+      
+      document.getElementById('createSection').classList.add('hidden');
+      document.getElementById('viewSection').classList.add('show');
+      
+      document.getElementById('greeting').textContent = `Happy Birthday ${data.name}! 🎉`;
+      document.getElementById('ageDisplay').textContent = `You're now ${data.age} years young!`;
+      document.getElementById('ageOnCake').textContent = data.age;
+      document.getElementById('surpriseMessage').textContent = data.message;
+      
+      // Apply cake design
+      const colors = getCakeColors(data.design);
+      document.getElementById('cakeBody').setAttribute('fill', colors.body);
+      document.getElementById('cakeTop').setAttribute('fill', colors.top);
+      
+      // Create candles
+      const candleCount = data.age <= MAX_CANDLES ? data.age : Math.min(MAX_CANDLES, Math.max(1, Math.round(Math.log(data.age) * 4)));
+      createCandles(candleCount);
+    }
+
+    function getCakeColors(design) {
+      const colors = {
+        classic: { body: '#FFD4E0', top: '#FFF1F5' },
+        chocolate: { body: '#6F3F2A', top: '#F4D6C9' },
+        minimal: { body: '#E9F7F4', top: '#FFFFFF' }
+      };
+      return colors[design] || colors.classic;
+    }
+
+    function createCandles(count) {
+      const container = document.getElementById('candlesContainer');
+      container.innerHTML = '';
+      
+      for (let i = 0; i < count; i++) {
+        const candle = document.createElement('div');
+        candle.className = 'candle';
+        candle.innerHTML = '<div class="flame"></div>';
+        candle.onclick = () => blowOutCandle(i);
+        container.appendChild(candle);
+      }
+      
+      updateProgress();
+    }
+
+    function blowOutCandle(index) {
+      const candles = document.querySelectorAll('.candle');
+      const candle = candles[index];
+      
+      if (candle.classList.contains('blown')) return;
+      
+      candle.classList.add('blown');
+      playPuff();
+      
+      const remaining = document.querySelectorAll('.candle:not(.blown)').length;
+      updateProgress();
+      
+      if (remaining === 0) {
+        setTimeout(() => {
+          document.getElementById('surpriseMessage').classList.add('revealed');
+          playChime();
+          triggerConfetti();
+        }, 700);
+      }
+    }
+
+    function updateProgress() {
+      const total = document.querySelectorAll('.candle').length;
+      const remaining = document.querySelectorAll('.candle:not(.blown)').length;
+      document.getElementById('progressText').textContent = `${remaining}/${total} candles left - Click to blow them out!`;
+    }
+
+    function playPuff() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 100;
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(450, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(700, ctx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1);
+        osc.start();
+        osc.stop(ctx.currentTime + 1);
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      const particles = [];
+      const colors = ['#FF6B6B', '#FFD93D', '#4ECDC4', '#7B61FF', '#FF8C8C'];
+      
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 3,
+          vx: (Math.random() - 0.5) * 15,
+          vy: Math.random() * -12 - 5,
+          size: 6 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 150
+        });
+      }
+      
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach(p => {
+          p.vy += 0.3;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+          
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        
+        for (let i = particles.length - 1; i >= 0; i--) {
+          if (particles[i].life <= 0) particles.splice(i, 1);
+        }
+        
+        if (particles.length > 0) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      
+      animate();
+    }
+
+    function backToCreate() {
+      document.getElementById('createSection').classList.remove('hidden');
+      document.getElementById('viewSection').classList.remove('show');
+      window.history.pushState({}, '', window.location.pathname);
+    }
+
+    function shareCard() {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: `Birthday Card for ${currentCardData.name}`,
+          text: 'Check out this birthday card!',
+          url: url
+        });
+      } else {
+        navigator.clipboard.writeText(url);
+        alert('Link copied to clipboard!');
+      }
+    }
+  </script>
+</body>
+</html>
